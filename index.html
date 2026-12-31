@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Forever Starts With You </title>
+  <meta name="description" content="An interactive romantic proposal story with a love letter, memory gallery, ambient music, fireworks celebration, and custom photo studio." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #08030c;
+      --glass: rgba(24, 10, 32, 0.62);
+      --border: rgba(246, 173, 200, 0.24);
+      --ivory: #fdf4f7;
+      --blush: #d6bed0;
+      --rose: #e84b84;
+      --gold: #f2cf9e;
+      --display: 'Cormorant Garamond', Georgia, serif;
+      --body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh;
+      overflow: hidden; background: var(--bg); color: var(--ivory);
+      font-family: var(--body); user-select: none; -webkit-font-smoothing: antialiased;
+    }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid #f9a8c9; outline-offset: 2px;
+    }
+
+    .backdrop {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 18% 20%, rgba(139, 63, 217, 0.3), transparent 65%),
+        radial-gradient(ellipse 68% 60% at 84% 24%, rgba(210, 56, 118, 0.28), transparent 64%),
+        radial-gradient(ellipse 80% 60% at 50% 92%, rgba(92, 16, 54, 0.58), transparent 68%),
+        linear-gradient(148deg, #07030b 0%, #170824 40%, #290b22 75%, #0e0516 100%);
+    }
+    #ambient-canvas, #celebration-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    }
+    #ambient-canvas { z-index: 1; }
+    #celebration-canvas { z-index: 6; }
+
+    /* Top & Bottom Controls */
+    .music-toggle {
+      position: fixed; top: 18px; right: 18px; z-index: 40;
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 44px; padding: 0 16px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(20, 8, 28, 0.72);
+      backdrop-filter: blur(18px); color: var(--ivory); font-size: 13px;
+      font-weight: 500; cursor: pointer; transition: .2s;
+    }
+    .music-toggle:hover { border-color: rgba(246, 173, 200, 0.5); background: rgba(35, 14, 48, 0.85); }
+
+    .scene-dots {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 35;
+      display: flex; gap: 10px; padding: 8px 14px; border-radius: 999px;
+      background: rgba(16, 6, 22, 0.56); border: 1px solid rgba(246, 173, 200, 0.15);
+      backdrop-filter: blur(12px);
+    }
+    .scene-dot {
+      width: 8px; height: 8px; border: 0; border-radius: 999px; padding: 0;
+      background: rgba(246, 198, 218, 0.3); cursor: pointer; transition: .28s;
+    }
+    .scene-dot.is-active {
+      width: 24px; background: linear-gradient(90deg, #f06599, #c084fc);
+    }
+    .owner-trigger {
+      position: fixed; bottom: 18px; right: 18px; z-index: 35;
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid rgba(246, 173, 200, 0.2); background: rgba(16, 6, 22, 0.48);
+      color: var(--blush); opacity: .65; cursor: pointer; transition: .2s;
+      font-size: 15px; display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(10px);
+    }
+    .owner-trigger:hover { opacity: 1; border-color: rgba(246, 173, 200, 0.5); color: #fff; }
+
+    /* Scenes & Buttons */
+    .stage { position: fixed; inset: 0; z-index: 10; overflow: hidden; }
+    .scene {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 64px 20px 80px; overflow: hidden;
+      opacity: 0; visibility: hidden; transform: scale(.96) translateY(20px);
+      transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1), visibility 0s linear .7s;
+      pointer-events: none;
+    }
+    .scene.is-active {
+      opacity: 1; visibility: visible; transform: scale(1) translateY(0);
+      transition: opacity .75s cubic-bezier(.16,1,.3,1), transform .85s cubic-bezier(.16,1,.3,1), visibility 0s;
+      pointer-events: auto;
+    }
+    .btn {
+      min-height: 48px; padding: 12px 28px; border-radius: 999px;
+      border: 1px solid rgba(255, 198, 220, 0.38); color: #fff;
+      font-family: var(--body); font-weight: 600; font-size: 15px;
+      background: linear-gradient(135deg, #e84b84, #b92865 55%, #7c2fb8);
+      box-shadow: 0 12px 34px rgba(232, 75, 132, 0.38); cursor: pointer;
+      white-space: nowrap; transition: .18s cubic-bezier(.16,1,.3,1);
+    }
+    .btn:hover { transform: translateY(-2px) scale(1.02); filter: brightness(1.06); box-shadow: 0 16px 40px rgba(232, 75, 132, 0.5); }
+    .btn:active { transform: translateY(0) scale(0.98); }
+
+    .btn-ghost {
+      min-height: 44px; padding: 10px 22px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05);
+      color: var(--ivory); font-family: var(--body); font-size: 14px;
+      font-weight: 500; cursor: pointer; white-space: nowrap; transition: .18s;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(246, 173, 200, 0.45); }
+
+    /* Scene 1: Welcome */
+    .heart-glow {
+      width: 96px; height: 96px; margin-bottom: 24px;
+      filter: drop-shadow(0 0 28px rgba(232, 75, 132, 0.72));
+      animation: beat 2.3s ease-in-out infinite;
+    }
+    @keyframes beat { 0%,100%{transform:scale(1)} 15%{transform:scale(1.1)} 30%{transform:scale(1)} 45%{transform:scale(1.07)} }
+    h1, h2 { font-family: var(--display); margin: 0; text-align: center; text-wrap: balance; }
+    .welcome-title {
+      max-width: 780px; font-size: clamp(2.5rem, 6vw, 4.75rem);
+      font-style: italic; font-weight: 500; line-height: 1.08;
+      background: linear-gradient(180deg, #fff 0%, #ffe3ee 58%, #f3a9c8 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { max-width: 50ch; text-align: center; color: var(--blush); line-height: 1.6; margin: 14px 0 30px; font-size: 15px; }
+
+    /* Scene 2: Love Letter */
+    .letter-card {
+      width: min(720px, 100%); max-height: calc(100dvh - 150px); overflow-y: auto;
+      padding: clamp(24px, 4vh, 44px) clamp(22px, 4.5vw, 52px);
+      border-radius: 26px; background: var(--glass);
+      border: 1px solid var(--border); backdrop-filter: blur(24px);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
+    }
+    .letter-prose {
+      font-family: var(--display); font-size: clamp(1.12rem, 2vw, 1.38rem);
+      line-height: 1.6; white-space: pre-line; min-height: 150px; margin: 14px 0;
+    }
+    .cursor {
+      display: inline-block; width: 2px; height: 1em; background: #ff8ab6;
+      margin-left: 3px; vertical-align: -2px; animation: blink .9s steps(2, start) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    .letter-footer { display: flex; justify-content: flex-end; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+
+    /* Scene 3: Asymmetric 4-Photo Gallery */
+    .gallery-grid {
+      width: min(1100px, 100%); height: clamp(280px, 54vh, 490px);
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 18px 0;
+    }
+    @media (min-width: 860px) {
+      .gallery-grid { grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px; }
+      .gallery-grid .photo-card:first-child { grid-row: 1 / 3; }
+      .gallery-grid .photo-card:nth-child(4) { grid-column: 2 / 4; }
+    }
+    .photo-card {
+      position: relative; border-radius: 20px; overflow: hidden; padding: 0;
+      border: 1px solid rgba(246, 173, 200, 0.25); background: #210d2e;
+      cursor: pointer; text-align: left;
+      transition: transform .32s cubic-bezier(.16,1,.3,1), box-shadow .32s, border-color .3s;
+    }
+    .photo-card:hover {
+      transform: translateY(-4px); border-color: rgba(255, 160, 202, 0.7);
+      box-shadow: 0 0 32px rgba(232, 75, 132, 0.36);
+    }
+    .photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s ease-out; }
+    .photo-card:hover img { transform: scale(1.06); }
+    .photo-fallback {
+      width: 100%; height: 100%; display: flex;
+      align-items: center; justify-content: center; gap: 8px; padding: 12px; text-align: center;
+      background: linear-gradient(135deg, #2b0f35, #4a1438, #1a0a24);
+      color: #f7dce7; font-family: var(--display); font-size: 1.15rem; font-style: italic;
+    }
+    .scrim {
+      position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 16px; background: linear-gradient(180deg, transparent 35%, rgba(10, 3, 16, 0.9));
+    }
+    .scrim h3 { margin: 0; font-family: var(--display); font-size: 1.25rem; color: #fff; font-weight: 500; }
+    .scrim p { margin: 4px 0 0; font-size: 12.5px; color: #e8d5e1; line-height: 1.35; }
+
+    /* Scene 4: Proposal */
+    .ring-wrap {
+      width: clamp(160px, 25vh, 228px); height: clamp(160px, 25vh, 228px);
+      border-radius: 50%; padding: 6px; margin-bottom: 22px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--gold), var(--rose), #8b3fd9);
+      box-shadow: 0 0 54px rgba(232, 75, 132, 0.38), 0 18px 46px rgba(0, 0, 0, 0.45);
+    }
+    .ring-inner {
+      width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #3b133d, #16061c 72%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ring-inner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .proposal-q {
+      max-width: 780px; font-size: clamp(2.35rem, 6vw, 4.4rem);
+      font-weight: 600; line-height: 1.08;
+      background: linear-gradient(135deg, #fff 0%, #ffc2da 55%, var(--gold) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .proposal-btns { display: flex; gap: 16px; margin-top: 26px; align-items: center; justify-content: center; }
+    .btn-no {
+      min-width: 128px; min-height: 50px; padding: 12px 24px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(28, 12, 36, 0.82);
+      color: var(--blush); font-family: var(--body); font-size: 15px; font-weight: 500;
+      cursor: pointer; z-index: 25; white-space: nowrap; backdrop-filter: blur(10px);
+      transition: transform .25s cubic-bezier(.16,1,.3,1);
+    }
+    .btn-no:hover { color: #fff; }
+    .btn-no.is-escaping { position: fixed; top: 0; left: 0; }
+
+    /* Scene 5: Celebration */
+    .celebration-card {
+      width: min(820px, 100%); text-align: center; padding: clamp(26px, 4.5vh, 44px);
+      border-radius: 28px; background: rgba(18, 7, 26, 0.58);
+      border: 1px solid rgba(255, 198, 220, 0.3); backdrop-filter: blur(14px);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.48);
+    }
+    .celeb-title {
+      font-size: clamp(1.95rem, 4.8vw, 3.6rem); font-weight: 600; line-height: 1.12;
+      background: linear-gradient(135deg, #fff 0%, #ffc1da 55%, var(--gold) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .celeb-sub { font-family: var(--display); font-size: clamp(1.5rem, 3.2vw, 2.4rem); font-style: italic; color: var(--gold); margin: 14px 0 24px; }
+
+    /* Modals */
+    .modal {
+      position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+      background: rgba(6, 2, 11, 0.88); backdrop-filter: blur(20px); padding: 18px;
+      opacity: 0; visibility: hidden; transition: .25s;
+    }
+    .modal.is-open { opacity: 1; visibility: visible; }
+    .lb-img { max-width: 88vw; max-height: 68dvh; border-radius: 18px; border: 1px solid var(--border); object-fit: contain; display: block; margin: 0 auto; }
+
+    /* Photo & Story Studio */
+    .studio-box {
+      width: min(760px, 100%); max-height: 88dvh; display: flex; flex-direction: column;
+      border-radius: 24px; background: #14071d; border: 1px solid var(--border);
+      overflow: hidden; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+    .studio-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 16px 22px; border-bottom: 1px solid rgba(246, 173, 200, 0.14);
+    }
+    .studio-tabs {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 22px; border-bottom: 1px solid rgba(246, 173, 200, 0.12);
+    }
+    .tab-group { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,.06); }
+    .tab-btn {
+      border: 0; border-radius: 8px; padding: 8px 14px; font-family: var(--body);
+      font-size: 12px; font-weight: 500; cursor: pointer; background: transparent; color: var(--blush); transition: .18s;
+    }
+    .tab-btn.is-active { background: var(--rose); color: #fff; }
+    .studio-body { padding: 18px 22px; overflow-y: auto; flex: 1; }
+    .studio-footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 14px 22px; border-top: 1px solid rgba(246, 173, 200, 0.14);
+    }
+    .notice {
+      padding: 10px 14px; border-radius: 12px; font-size: 12px; margin-bottom: 14px;
+      border: 1px solid rgba(246, 173, 200, 0.35); background: rgba(232, 75, 132, 0.14); color: #ffe6f0;
+    }
+    .slot-card {
+      display: flex; gap: 14px; padding: 14px; margin-bottom: 12px; border-radius: 18px;
+      border: 1px solid rgba(246, 173, 200, 0.16); background: rgba(14, 4, 21, 0.85);
+      flex-wrap: wrap; align-items: center;
+    }
+    .slot-thumb {
+      width: 112px; height: 84px; border-radius: 12px; object-fit: cover;
+      background: #210d2e; border: 1px solid rgba(246, 173, 200, 0.22); flex-shrink: 0;
+    }
+    .slot-main { flex: 1; min-width: 210px; display: grid; gap: 8px; }
+    .slot-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .slot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .icon-btn {
+      height: 32px; min-width: 32px; padding: 0 8px; border-radius: 8px;
+      border: 1px solid rgba(246, 173, 200, 0.22); background: transparent;
+      color: var(--blush); font-size: 12px; cursor: pointer;
+    }
+    .icon-btn:hover:not(:disabled) { background: rgba(255,255,255,.1); color: #fff; }
+    .icon-btn:disabled { opacity: .3; cursor: not-allowed; }
+    .upload-pill {
+      display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px;
+      border-radius: 8px; background: #e84b84; color: #fff; font-size: 12px;
+      font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .upload-pill:hover { background: #f05c92; }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+    .field {
+      width: 100%; padding: 9px 12px; border-radius: 10px; font-family: var(--body); font-size: 13px;
+      border: 1px solid rgba(246, 173, 200, 0.22); background: #0a0410; color: var(--ivory);
+    }
+    .lbl-block { display: block; font-size: 12px; color: var(--blush); margin-bottom: 12px; }
+    .lbl-block .field { margin-top: 6px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .heart-glow, .cursor { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <canvas id="celebration-canvas" aria-hidden="true"></canvas>
+
+  <button id="music-toggle" class="music-toggle" aria-label="Toggle music"> <span id="music-label">Music Off</span></button>
+
+  <main class="stage">
+    <!-- Scene 1: Welcome -->
+    <section class="scene is-active" data-scene="0">
+      <svg class="heart-glow" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="hg" x1="0" y1="0" x2="120" y2="120">
+            <stop offset="0%" stop-color="#ff9bc2" />
+            <stop offset="50%" stop-color="#e84b84" />
+            <stop offset="100%" stop-color="#8b3fd9" />
+          </linearGradient>
+        </defs>
+        <path d="M60 104C57.5 104 16 76.2 16 42.4 16 25.8 29.2 14 43.8 14 51.6 14 57.5 18.1 60 22.8 62.5 18.1 68.4 14 76.2 14 90.8 14 104 25.8 104 42.4 104 76.2 62.5 104 60 104Z" fill="url(#hg)" />
+      </svg>
+      <h1 class="welcome-title" id="welcome-title"></h1>
+      <p class="lead" id="welcome-lead"></p>
+      <button class="btn" id="open-heart-btn">Open My Heart </button>
+    </section>
+
+    <!-- Scene 2: Love Letter -->
+    <section class="scene" data-scene="1">
+      <article class="letter-card">
+        <h2 id="letter-greeting" style="text-align:left; font-style:italic; color:#ffdce9; font-weight:500;"></h2>
+        <p class="letter-prose" id="letter-prose"></p>
+        <p id="letter-signoff" style="font-family:var(--display); font-style:italic; text-align:right; color:var(--gold); font-size:1.18rem; margin:0;"></p>
+        <div class="letter-footer">
+          <button class="btn-ghost" id="reveal-btn">Read All</button>
+          <button class="btn" id="to-gallery-btn">See Our Memories →</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Scene 3: Photo Gallery -->
+    <section class="scene" data-scene="2">
+      <h2 id="gallery-heading" style="font-size:clamp(1.9rem,3.8vw,3rem); font-style:italic; font-weight:500;"></h2>
+      <div class="gallery-grid" id="gallery-grid"></div>
+      <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn-ghost" id="open-studio-btn">Customize Photos</button>
+        <button class="btn" id="to-proposal-btn">One Last Question →</button>
+      </div>
+    </section>
+
+    <!-- Scene 4: Proposal -->
+    <section class="scene" data-scene="3">
+      <div class="ring-wrap">
+        <div class="ring-inner" id="ring-container"></div>
+      </div>
+      <p id="proposal-lead" style="font-family:var(--display); font-style:italic; font-size:clamp(1.15rem,2.4vw,1.65rem); margin:0 0 10px; text-align:center; max-width:560px;"></p>
+      <h2 class="proposal-q" id="proposal-question"></h2>
+      <div class="proposal-btns">
+        <button class="btn" id="yes-btn" style="min-width:154px; font-size:16px;">YES </button>
+        <button class="btn-no" id="no-btn">NO </button>
+      </div>
+    </section>
+
+    <!-- Scene 5: Celebration -->
+    <section class="scene" data-scene="4" id="scene-celebration">
+      <div class="celebration-card">
+        <h2 class="celeb-title" id="celeb-title"></h2>
+        <p class="celeb-sub" id="celeb-sub"></p>
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn" id="more-fw-btn">More Fireworks</button>
+          <button class="btn-ghost" id="replay-btn">Replay Story</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="scene-dots" aria-label="Story scenes">
+    <button class="scene-dot is-active" data-goto="0" aria-label="Welcome"></button>
+    <button class="scene-dot" data-goto="1" aria-label="Love Letter"></button>
+    <button class="scene-dot" data-goto="2" aria-label="Memories"></button>
+    <button class="scene-dot" data-goto="3" aria-label="Proposal"></button>
+    <button class="scene-dot" data-goto="4" aria-label="Celebration"></button>
+  </nav>
+
+  <button id="owner-trigger" class="owner-trigger" aria-label="Open photo and story studio" title="Customize photos &amp; story"></button>
+
+  <!-- Fullscreen Lightbox -->
+  <div class="modal" id="lightbox" role="dialog" aria-modal="true">
+    <div style="text-align:center; max-width:92vw;">
+      <img id="lb-img" class="lb-img" src="" alt="" />
+      <h3 id="lb-title" style="font-family:var(--display); font-style:italic; font-size:1.85rem; margin:12px 0 4px; font-weight:500;"></h3>
+      <p id="lb-cap" style="color:var(--blush); margin:0 0 6px; font-size:14px;"></p>
+      <p id="lb-count" style="color:#b897b0; margin:0 0 14px; font-size:12px; font-variant-numeric:tabular-nums;"></p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn-ghost" id="lb-prev">← Prev</button>
+        <button class="btn-ghost" id="lb-close">Close</button>
+        <button class="btn-ghost" id="lb-next">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo & Story Studio Modal -->
+  <div class="modal" id="studio-modal" role="dialog" aria-modal="true" aria-label="Photo and Story Studio">
+    <div class="studio-box">
+      <div class="studio-header">
+        <div>
+          <h2 style="text-align:left; font-size:1.6rem; font-style:italic; font-weight:500;">Photo &amp; Story Studio</h2>
+          <p style="margin:2px 0 0; font-size:12px; color:#cbb0c4;">Pick photos from your computer or edit captions, titles, and the love letter.</p>
+        </div>
+        <button class="btn-ghost" id="studio-close" style="min-height:38px; padding:6px 16px; font-size:13px;">Close</button>
+      </div>
+      <div class="studio-tabs">
+        <div class="tab-group">
+          <button class="tab-btn is-active" data-tab="photos">Gallery &amp; Ring Photos</button>
+          <button class="tab-btn" data-tab="story">Letter &amp; Headlines</button>
+        </div>
+        <label class="btn-ghost" id="batch-wrap" style="min-height:36px; padding:6px 14px; font-size:12px; display:inline-flex; align-items:center; cursor:pointer;">
+          ⬆ Pick Up to 4 Photos
+          <input type="file" id="batch-input" accept="image/*" multiple hidden />
+        </label>
+      </div>
+      <div class="studio-body" id="studio-body"></div>
+      <div class="studio-footer">
+        <button class="btn-ghost" id="studio-reset" style="min-height:40px; font-size:12px;">Reset All Defaults</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-ghost" id="studio-done" style="min-height:40px; font-size:12px; padding:6px 18px;">Done</button>
+          <button class="btn" id="studio-save" style="min-height:40px; font-size:12px; padding:8px 22px;">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*
+      ছবি বদলানোর নিয়ম:
+      images ফোল্ডারে আপনার ছবি রেখে শুধু নিচের ফাইলের নামগুলো বদলান।
+      শুধু ফাইলের নাম লিখুন — কোনো web link বা C:\path নয়।
+      একই নাম ব্যবহার করলে এখানে কিছুই বদলাতে হবে না।
+    */
+    const IMAGE_FILES = {
+      ring: "ring.jpg",
+      photos: [
+        "photo1.jpg",
+        "photo2.jpg",
+        "photo3.jpg",
+        "photo4.jpg"
+      ]
+    };
+
+    const STORAGE_KEY = "forever_proposal_all_in_one_v1";
+
+    // All image files live in the local "images" folder. No web links are used.
+    const PHOTO_FILES = IMAGE_FILES.photos;
+    const localImage = (fileName) => "images/" + String(fileName).replace(/^[/\\]+/, "");
+
+    const DEFAULT_STATE = {
+      welcomeTitle: "Hey, Someone Special...",
+      welcomeLead: "Every quiet laugh, every twilight walk, every heartbeat led us right here.",
+      letterGreeting: "My Dearest Love,",
+      letterText:
+        "From the very first moment our paths crossed, the world softened into something infinitely warmer. In your laughter I found my favorite melody, and in your quiet presence I discovered what home truly feels like.\n\nNo matter how many seasons pass or how far life takes us, there is only one person I want beside me through every sunrise and every storm.",
+      letterSignOff: "Always yours,",
+      galleryHeading: "Moments Written in Time",
+      proposalLead: "There's One Question I've Been Waiting to Ask You...",
+      proposalQuestion: "Will You Marry Me? ",
+      celebrationTitle: "You Just Made Me the Happiest Person! ",
+      celebrationSubtitle: "Forever Starts With You! ",
+      ringImageUrl: localImage(IMAGE_FILES.ring || "ring.jpg"),
+      photos: [
+        {
+          id: "photo-1",
+          slotLabel: "photo1.jpg",
+          title: "Our First Sunset",
+          caption: "When the sky turned rose-gold and time stood still.",
+          imageUrl: localImage(PHOTO_FILES[0] || "photo1.jpg"),
+          defaultImageUrl: localImage(PHOTO_FILES[0] || "photo1.jpg")
+        },
+        {
+          id: "photo-2",
+          slotLabel: "photo2.jpg",
+          title: "Twilight Walk",
+          caption: "Cobblestone streets glowing softly after the rain.",
+          imageUrl: localImage(PHOTO_FILES[1] || "photo2.jpg"),
+          defaultImageUrl: localImage(PHOTO_FILES[1] || "photo2.jpg")
+        },
+        {
+          id: "photo-3",
+          slotLabel: "photo3.jpg",
+          title: "Candlelight Evening",
+          caption: "Quiet laughter, warm roses, and just the two of us.",
+          imageUrl: localImage(PHOTO_FILES[2] || "photo3.jpg"),
+          defaultImageUrl: localImage(PHOTO_FILES[2] || "photo3.jpg")
+        },
+        {
+          id: "photo-4",
+          slotLabel: "photo4.jpg",
+          title: "Under the Same Sky",
+          caption: "Every wish carried across the water leads back to you.",
+          imageUrl: localImage(PHOTO_FILES[3] || "photo4.jpg"),
+          defaultImageUrl: localImage(PHOTO_FILES[3] || "photo4.jpg")
+        }
+      ]
+    };
+
+    const RING_SVG = `<svg viewBox="0 0 180 180" width="132" height="132" fill="none" aria-label="Diamond Ring">
+      <defs>
+        <linearGradient id="goldBand" x1="30" y1="70" x2="150" y2="155" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffe7c2"/><stop offset="45%" stop-color="#d89c6a"/><stop offset="100%" stop-color="#f6d5a8"/>
+        </linearGradient>
+        <linearGradient id="gem" x1="65" y1="26" x2="115" y2="78" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#ffe0f0"/><stop offset="100%" stop-color="#c9e9ff"/>
+        </linearGradient>
+      </defs>
+      <circle cx="90" cy="108" r="46" stroke="url(#goldBand)" stroke-width="11"/>
+      <path d="M74 68L90 26L106 68L90 79L74 68Z" fill="url(#gem)" stroke="#fff" stroke-width="1.5"/>
+      <path d="M62 52L74 68L90 26L62 52Z" fill="rgba(255,255,255,0.68)"/>
+      <path d="M118 52L106 68L90 26L118 52Z" fill="rgba(232,200,255,0.65)"/>
+      <path d="M62 52H118L90 79L62 52Z" fill="rgba(255,255,255,0.22)"/>
+    </svg>`;
+
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    // Old file:///C:/... or web image links are replaced with the local defaults.
+    function safeStoredImage(value, fallback) {
+      if (typeof value !== "string" || !value.trim()) return fallback;
+      const url = value.trim();
+      if (/^(file|https?):/i.test(url) || url.startsWith("//") || /^[a-z]:[\\/]/i.test(url)) return fallback;
+      return value;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return clone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const defaults = clone(DEFAULT_STATE);
+        const photos = Array.isArray(parsed.photos) && parsed.photos.length === 4
+          ? parsed.photos.map((p, i) => ({
+              ...defaults.photos[i],
+              ...p,
+              imageUrl: safeStoredImage(p.imageUrl, defaults.photos[i].imageUrl),
+              defaultImageUrl: defaults.photos[i].defaultImageUrl
+            }))
+          : clone(DEFAULT_STATE.photos);
+        return {
+          ...defaults,
+          ...parsed,
+          ringImageUrl: safeStoredImage(parsed.ringImageUrl, defaults.ringImageUrl),
+          photos
+        };
+      } catch {
+        return clone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+      catch { setNotice("Browser storage is full. Try smaller images."); return false; }
+    }
+
+    let state = loadState();
+    let draft = clone(state);
+    let studioTab = "photos";
+    let studioNotice = "";
+    let currentScene = 0;
+    let lbIndex = 0;
+    let typingTimer = null;
+    let musicOn = false;
+    let audioCtx, masterGain, musicTimer, step = 0;
+
+    function applyCopy() {
+      document.getElementById("welcome-title").textContent = state.welcomeTitle;
+      document.getElementById("welcome-lead").textContent = state.welcomeLead;
+      document.getElementById("letter-greeting").textContent = state.letterGreeting;
+      document.getElementById("letter-signoff").textContent = state.letterSignOff;
+      document.getElementById("gallery-heading").textContent = state.galleryHeading;
+      document.getElementById("proposal-lead").textContent = state.proposalLead;
+      document.getElementById("proposal-question").textContent = state.proposalQuestion;
+      document.getElementById("celeb-title").textContent = state.celebrationTitle;
+      document.getElementById("celeb-sub").textContent = state.celebrationSubtitle;
+    }
+
+    function renderRing() {
+      const box = document.getElementById("ring-container");
+      box.innerHTML = "";
+      const img = document.createElement("img");
+      img.src = state.ringImageUrl;
+      img.alt = "Engagement Ring";
+      img.onerror = () => { box.innerHTML = RING_SVG; };
+      box.appendChild(img);
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById("gallery-grid");
+      grid.innerHTML = "";
+      state.photos.slice(0, 4).forEach((p, idx) => {
+        const card = document.createElement("button");
+        card.className = "photo-card";
+        const img = document.createElement("img");
+        img.src = p.imageUrl;
+        img.alt = p.title || p.slotLabel;
+        img.onerror = () => {
+          const fb = document.createElement("div");
+          fb.className = "photo-fallback";
+          fb.textContent = " " + (p.title || p.slotLabel);
+          img.replaceWith(fb);
+        };
+        const scrim = document.createElement("div");
+        scrim.className = "scrim";
+        const h = document.createElement("h3");
+        h.textContent = p.title || p.slotLabel;
+        const c = document.createElement("p");
+        c.textContent = p.caption || "";
+        scrim.append(h, c);
+        card.append(img, scrim);
+        card.onclick = () => openLightbox(idx);
+        grid.appendChild(card);
+      });
+    }
+
+    // Gentle Web Audio Romantic Music
+    function startMusic() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) {
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0001;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (musicOn) return;
+      musicOn = true;
+      masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), audioCtx.currentTime);
+      masterGain.gain.exponentialRampToValueAtTime(0.32, audioCtx.currentTime + 1);
+      const chords = [
+        [174.61, 261.63, 329.63, 392.0],
+        [146.83, 261.63, 329.63, 440.0],
+        [116.54, 220.0, 293.66, 349.23],
+        [130.81, 246.94, 293.66, 392.0]
+      ];
+      const play = () => {
+        if (!musicOn) return;
+        const c = chords[step++ % chords.length];
+        const t = audioCtx.currentTime;
+        c.forEach((f, i) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = i === 0 ? "triangle" : "sine"; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t + i * 0.36);
+          g.gain.linearRampToValueAtTime(i === 0 ? 0.065 : 0.055, t + i * 0.36 + 0.14);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.36 + 3.1);
+          o.connect(g); g.connect(masterGain);
+          o.start(t + i * 0.36); o.stop(t + i * 0.36 + 3.2);
+        });
+      };
+      play();
+      musicTimer = setInterval(play, 3600);
+      document.getElementById("music-label").textContent = "Music On";
+    }
+    function stopMusic() {
+      musicOn = false;
+      clearInterval(musicTimer);
+      if (masterGain && audioCtx) {
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), audioCtx.currentTime);
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
+      }
+      document.getElementById("music-label").textContent = "Music Off";
+    }
+    document.getElementById("music-toggle").onclick = () => (musicOn ? stopMusic() : startMusic());
+
+    // Scene Navigation
+    const scenes = [...document.querySelectorAll(".scene")];
+    const dots = [...document.querySelectorAll(".scene-dot")];
+    const noBtn = document.getElementById("no-btn");
+    let noCount = 0;
+
+    function goTo(idx) {
+      currentScene = Math.max(0, Math.min(scenes.length - 1, idx));
+      scenes.forEach((s, i) => s.classList.toggle("is-active", i === currentScene));
+      dots.forEach((d, i) => d.classList.toggle("is-active", i === currentScene));
+      if (currentScene === 1) typeLetter();
+      else clearTimeout(typingTimer);
+      if (currentScene === 2) renderGallery();
+      if (currentScene !== 3) {
+        noBtn.classList.remove("is-escaping");
+        noBtn.style.transform = "";
+        noBtn.textContent = "NO ";
+        noCount = 0;
+      }
+      if (currentScene === 4) startCelebration();
+      else stopCelebration();
+    }
+    dots.forEach(d => d.onclick = () => goTo(+d.dataset.goto));
+    document.getElementById("open-heart-btn").onclick = () => { startMusic(); goTo(1); };
+    document.getElementById("to-gallery-btn").onclick = () => goTo(2);
+    document.getElementById("to-proposal-btn").onclick = () => goTo(3);
+    document.getElementById("yes-btn").onclick = () => { startMusic(); goTo(4); };
+    document.getElementById("replay-btn").onclick = () => goTo(0);
+
+    // Typing Love Letter
+    function typeLetter() {
+      clearTimeout(typingTimer);
+      const el = document.getElementById("letter-prose");
+      el.textContent = "";
+      const txt = document.createTextNode("");
+      const cur = document.createElement("span");
+      cur.className = "cursor";
+      el.append(txt, cur);
+      let i = 0;
+      const tick = () => {
+        if (i < state.letterText.length) {
+          txt.nodeValue += state.letterText[i++];
+          typingTimer = setTimeout(tick, 22);
+        } else cur.remove();
+      };
+      typingTimer = setTimeout(tick, 180);
+    }
+    document.getElementById("reveal-btn").onclick = () => {
+      clearTimeout(typingTimer);
+      document.getElementById("letter-prose").textContent = state.letterText;
+    };
+
+    // Lightbox
+    function openLightbox(idx) {
+      lbIndex = (idx + state.photos.length) % state.photos.length;
+      const p = state.photos[lbIndex];
+      document.getElementById("lb-img").src = p.imageUrl;
+      document.getElementById("lb-img").alt = p.title || p.slotLabel;
+      document.getElementById("lb-title").textContent = p.title || p.slotLabel;
+      document.getElementById("lb-cap").textContent = p.caption || "";
+      document.getElementById("lb-count").textContent = "Memory " + (lbIndex + 1) + " of " + state.photos.length;
+      document.getElementById("lightbox").classList.add("is-open");
+    }
+    document.getElementById("lb-close").onclick = () => document.getElementById("lightbox").classList.remove("is-open");
+    document.getElementById("lb-prev").onclick = () => openLightbox(lbIndex - 1);
+    document.getElementById("lb-next").onclick = () => openLightbox(lbIndex + 1);
+    document.getElementById("lightbox").onclick = e => { if (e.target.id === "lightbox") e.target.classList.remove("is-open"); };
+
+    // Escaping NO Button
+    const taunts = ["Are you sure? ", "Think again ", "Nice try!", "Say YES instead "];
+    function escapeNo(e) {
+      e.preventDefault();
+      noBtn.classList.add("is-escaping");
+      const maxX = Math.max(40, window.innerWidth - 196);
+      const maxY = Math.max(104, window.innerHeight - 138);
+      const x = Math.round(20 + Math.random() * (maxX - 20));
+      const y = Math.round(84 + Math.random() * (maxY - 84));
+      noBtn.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      noBtn.textContent = taunts[noCount++ % taunts.length];
+    }
+    noBtn.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") escapeNo(e); });
+    noBtn.addEventListener("touchstart", escapeNo, { passive: false });
+    noBtn.addEventListener("click", escapeNo);
+
+    // Rose Petals + Heart Fireworks Canvas
+    const ac = document.getElementById("ambient-canvas"), ax = ac.getContext("2d");
+    const cc = document.getElementById("celebration-canvas"), cx = cc.getContext("2d");
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let vw = innerWidth, vh = innerHeight, sparks = [], confetti = [], fwTimer = null, celeb = false;
+    function resize() { vw = ac.width = cc.width = innerWidth; vh = ac.height = cc.height = innerHeight; }
+    resize(); addEventListener("resize", resize);
+    const petals = Array.from({ length: reduced ? 12 : 28 }, () => ({
+      x: Math.random() * vw, y: Math.random() * vh, s: 5 + Math.random() * 7.5,
+      v: .42 + Math.random() * .65, a: Math.random() * 6.28, o: .26 + Math.random() * .26
+    }));
+    const cols = ["#ff6ea8", "#ffd166", "#c084fc", "#fff5f8"];
+    function burst(x, y, heart = true) {
+      for (let i = 0; i < 48; i++) {
+        const t = (i / 48) * Math.PI * 2;
+        const vx = heart ? 16 * Math.pow(Math.sin(t), 3) * 0.21 : Math.cos(t) * (2.2 + Math.random() * 3.8);
+        const vy = heart ? -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * 0.21 : Math.sin(t) * (2.2 + Math.random() * 3.8);
+        sparks.push({ x, y, vx, vy, life: 1, c: cols[i % cols.length] });
+      }
+    }
+    function startCelebration() {
+      if (celeb) return; celeb = true;
+      burst(vw * .5, vh * .32, true); burst(vw * .25, vh * .28, false); burst(vw * .75, vh * .28, false);
+      confetti = Array.from({ length: 84 }, (_, i) => ({
+        x: Math.random() * vw, y: -Math.random() * vh * .45,
+        vx: (Math.random() - .5) * 1.8, vy: 1.8 + Math.random() * 2.4,
+        a: Math.random() * 6.28, sp: (Math.random() - .5) * .1, c: cols[i % cols.length]
+      }));
+      fwTimer = setInterval(() => burst(vw * (.2 + Math.random() * .6), vh * (.18 + Math.random() * .28), Math.random() > .45), 1150);
+    }
+    function stopCelebration() { celeb = false; clearInterval(fwTimer); sparks = []; confetti = []; cx.clearRect(0, 0, vw, vh); }
+    document.getElementById("more-fw-btn").onclick = () => burst(vw * (.3 + Math.random() * .4), vh * (.22 + Math.random() * .16), true);
+    document.getElementById("scene-celebration").onclick = e => { if (!e.target.closest("button")) burst(e.clientX, e.clientY, Math.random() > .4); };
+
+    (function loop() {
+      ax.clearRect(0, 0, vw, vh);
+      petals.forEach(p => {
+        if (!reduced) {
+          p.y += celeb ? p.v * 1.65 : p.v; p.x += Math.sin(p.a += .014) * .55;
+          if (p.y > vh + 20) { p.y = -16; p.x = Math.random() * vw; }
+        }
+        ax.save(); ax.translate(p.x, p.y); ax.rotate(p.a);
+        ax.fillStyle = "rgba(232,75,132," + p.o.toFixed(2) + ")";
+        ax.beginPath(); ax.ellipse(0, 0, p.s, p.s * .58, 0, 0, Math.PI * 2); ax.fill(); ax.restore();
+      });
+      if (celeb || sparks.length || confetti.length) {
+        cx.clearRect(0, 0, vw, vh);
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i]; s.x += s.vx; s.y += s.vy; s.vy += .04; s.life -= .015;
+          if (s.life <= 0) { sparks.splice(i, 1); continue; }
+          cx.globalAlpha = Math.max(0, s.life); cx.fillStyle = s.c; cx.beginPath(); cx.arc(s.x, s.y, 2.7, 0, Math.PI * 2); cx.fill();
+        }
+        cx.globalAlpha = 1;
+        confetti.forEach(c => {
+          c.x += c.vx; c.y += c.vy; c.a += c.sp;
+          if (c.y > vh + 20) { c.y = -10; c.x = Math.random() * vw; }
+          cx.save(); cx.translate(c.x, c.y); cx.rotate(c.a);
+          cx.fillStyle = c.c; cx.fillRect(-3.5, -2, 7, 4); cx.restore();
+        });
+      }
+      requestAnimationFrame(loop);
+    })();
+
+    // Photo & Story Studio
+    function compressFile(file, maxEdge = 1280, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        if (!file.type.startsWith("image/")) { reject(new Error("Please pick an image file.")); return; }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read file."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Could not decode image."));
+          img.onload = () => {
+            const scale = Math.min(1, maxEdge / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setNotice(msg) { studioNotice = msg; renderStudio(); }
+
+    function renderStudio() {
+      const body = document.getElementById("studio-body");
+      document.getElementById("batch-wrap").style.display = studioTab === "photos" ? "inline-flex" : "none";
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("is-active", b.dataset.tab === studioTab));
+      body.innerHTML = "";
+
+      if (studioNotice) {
+        const n = document.createElement("div");
+        n.className = "notice"; n.textContent = studioNotice;
+        body.appendChild(n);
+      }
+
+      if (studioTab === "photos") {
+        draft.photos.forEach((p, idx) => {
+          const card = document.createElement("div"); card.className = "slot-card";
+          const thumb = document.createElement("img"); thumb.className = "slot-thumb"; thumb.src = p.imageUrl; thumb.alt = p.title || p.slotLabel;
+          const main = document.createElement("div"); main.className = "slot-main";
+          const top = document.createElement("div"); top.className = "slot-top";
+          const label = document.createElement("span");
+          label.style.cssText = "font-size:12px; font-weight:500; color:#f2cf9e;";
+          label.textContent = "Slot " + (idx + 1) + " · " + p.slotLabel;
+
+          const actions = document.createElement("div"); actions.className = "slot-actions";
+          const up = document.createElement("button"); up.className = "icon-btn"; up.textContent = "↑"; up.disabled = idx === 0;
+          up.onclick = () => { [draft.photos[idx - 1], draft.photos[idx]] = [draft.photos[idx], draft.photos[idx - 1]]; renderStudio(); };
+          const dn = document.createElement("button"); dn.className = "icon-btn"; dn.textContent = "↓"; dn.disabled = idx === draft.photos.length - 1;
+          dn.onclick = () => { [draft.photos[idx + 1], draft.photos[idx]] = [draft.photos[idx], draft.photos[idx + 1]]; renderStudio(); };
+          const rst = document.createElement("button"); rst.className = "icon-btn"; rst.textContent = "Reset";
+          rst.onclick = () => { draft.photos[idx].imageUrl = p.defaultImageUrl; setNotice("Restored default path for " + p.slotLabel + "."); };
+          const upLbl = document.createElement("label"); upLbl.className = "upload-pill"; upLbl.textContent = "Upload";
+          const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true;
+          inp.onchange = async () => {
+            if (!inp.files[0]) return;
+            try { draft.photos[idx].imageUrl = await compressFile(inp.files[0]); setNotice('Loaded "' + inp.files[0].name + '". Click Save Changes.'); }
+            catch (err) { setNotice(err.message); }
+          };
+          upLbl.appendChild(inp);
+          actions.append(up, dn, rst, upLbl);
+          top.append(label, actions);
+
+          const grid = document.createElement("div"); grid.className = "field-grid";
+          const t = document.createElement("input"); t.className = "field"; t.placeholder = "Photo title"; t.value = p.title || "";
+          t.oninput = () => draft.photos[idx].title = t.value;
+          const c = document.createElement("input"); c.className = "field"; c.placeholder = "Short caption"; c.value = p.caption || "";
+          c.oninput = () => draft.photos[idx].caption = c.value;
+          grid.append(t, c);
+
+          main.append(top, grid);
+          card.append(thumb, main);
+          body.appendChild(card);
+        });
+
+        // Ring photo slot
+        const ringCard = document.createElement("div"); ringCard.className = "slot-card";
+        ringCard.style.borderColor = "rgba(242,207,158,0.28)";
+        const rThumb = document.createElement("img"); rThumb.className = "slot-thumb";
+        rThumb.style.cssText = "width:76px; height:76px; border-radius:50%;"; rThumb.src = draft.ringImageUrl;
+        const rInfo = document.createElement("div"); rInfo.style.cssText = "flex:1; min-width:160px;";
+        rInfo.innerHTML = '<div style="font-size:14px; font-weight:500;">Engagement Ring Photo</div><div style="font-size:12px; color:#cbb0c4; margin-top:2px;">Shown inside the golden-rose halo on the Proposal scene.</div>';
+        const rAct = document.createElement("div"); rAct.className = "slot-actions";
+        const rRst = document.createElement("button"); rRst.className = "icon-btn"; rRst.textContent = "Default";
+        rRst.onclick = () => { draft.ringImageUrl = DEFAULT_STATE.ringImageUrl; setNotice("Restored default ring."); };
+        const rLbl = document.createElement("label"); rLbl.className = "upload-pill";
+        rLbl.style.background = "rgba(242,207,158,0.22)"; rLbl.style.color = "#ffe9c8"; rLbl.textContent = "Replace Ring";
+        const rInp = document.createElement("input"); rInp.type = "file"; rInp.accept = "image/*"; rInp.hidden = true;
+        rInp.onchange = async () => {
+          if (!rInp.files[0]) return;
+          try { draft.ringImageUrl = await compressFile(rInp.files[0], 900, 0.85); setNotice("Updated ring photo. Click Save Changes."); }
+          catch (err) { setNotice(err.message); }
+        };
+        rLbl.appendChild(rInp);
+        rAct.append(rRst, rLbl);
+        ringCard.append(rThumb, rInfo, rAct);
+        body.appendChild(ringCard);
+      } else {
+        const makeField = (labelText, key, multiline = false) => {
+          const lbl = document.createElement("label"); lbl.className = "lbl-block"; lbl.textContent = labelText;
+          const el = document.createElement(multiline ? "textarea" : "input");
+          el.className = "field"; if (multiline) el.rows = 5;
+          el.value = draft[key] || ""; el.oninput = () => draft[key] = el.value;
+          lbl.appendChild(el); return lbl;
+        };
+        body.append(
+          makeField("Welcome Title", "welcomeTitle"),
+          makeField("Welcome Subtitle", "welcomeLead"),
+          makeField("Letter Greeting", "letterGreeting"),
+          makeField("Love Letter Body", "letterText", true),
+          makeField("Letter Sign-off", "letterSignOff"),
+          makeField("Gallery Heading", "galleryHeading"),
+          makeField("Proposal Lead", "proposalLead"),
+          makeField("Proposal Question", "proposalQuestion"),
+          makeField("Celebration Title", "celebrationTitle"),
+          makeField("Celebration Subtitle", "celebrationSubtitle")
+        );
+      }
+    }
+
+    function openStudio() {
+      draft = clone(state);
+      studioNotice = "";
+      renderStudio();
+      document.getElementById("studio-modal").classList.add("is-open");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.onclick = () => { studioTab = b.dataset.tab; studioNotice = ""; renderStudio(); };
+    });
+    document.getElementById("batch-input").onchange = async (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 4);
+      if (!files.length) return;
+      try {
+        const urls = await Promise.all(files.map(f => compressFile(f)));
+        urls.forEach((u, i) => { if (draft.photos[i]) draft.photos[i].imageUrl = u; });
+        setNotice("Loaded " + urls.length + " photo(s). Click Save Changes to apply.");
+      } catch (err) { setNotice(err.message); }
+      e.target.value = "";
+    };
+    document.getElementById("owner-trigger").onclick = openStudio;
+    document.getElementById("open-studio-btn").onclick = openStudio;
+    document.getElementById("studio-close").onclick = () => document.getElementById("studio-modal").classList.remove("is-open");
+    document.getElementById("studio-done").onclick = () => document.getElementById("studio-modal").classList.remove("is-open");
+    document.getElementById("studio-modal").onclick = e => { if (e.target.id === "studio-modal") e.target.classList.remove("is-open"); };
+    document.getElementById("studio-save").onclick = () => {
+      state = clone(draft);
+      if (saveState()) {
+        applyCopy(); renderGallery(); renderRing();
+        if (currentScene === 1) typeLetter();
+        setNotice("All changes saved.");
+      }
+    };
+    document.getElementById("studio-reset").onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = clone(DEFAULT_STATE);
+      draft = clone(DEFAULT_STATE);
+      applyCopy(); renderGallery(); renderRing();
+      setNotice("Reset everything back to defaults.");
+    };
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        document.getElementById("lightbox").classList.remove("is-open");
+        document.getElementById("studio-modal").classList.remove("is-open");
+      }
+      if (document.getElementById("lightbox").classList.contains("is-open")) {
+        if (e.key === "ArrowRight") openLightbox(lbIndex + 1);
+        if (e.key === "ArrowLeft") openLightbox(lbIndex - 1);
+      }
+    });
+
+    // Init
+    applyCopy();
+    renderRing();
+    renderGallery();
+  </script>
+</body>
+</html>
